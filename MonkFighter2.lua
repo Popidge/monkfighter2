@@ -1019,7 +1019,7 @@ local function PlayComboBreakerSound()
 end
 
 local function WillBreakCombo(spellID)
-    return COMBO_TRACKED_SPELLS[spellID] and state.lastSpellID == spellID
+    return state.isWindwalker and MonkFighter2DB.comboEnabled and COMBO_TRACKED_SPELLS[spellID] and state.lastSpellID == spellID
 end
 
 local function AdvanceCombo(spellID)
@@ -1041,7 +1041,12 @@ local function AdvanceCombo(spellID)
     end
 
     state.lastSpellID = spellID
-    state.comboDisplayExpiresAt = math.huge
+    if InCombatLockdown() then
+        state.comboDisplayExpiresAt = math.huge
+    else
+        -- Out-of-combat casts should not pin the HUD open indefinitely.
+        state.comboDisplayExpiresAt = GetTimeSafe() + (MonkFighter2DB.persistHudHideDelay or defaults.persistHudHideDelay)
+    end
     UpdateComboFrame(spellID, sameSpell)
 end
 
@@ -1070,7 +1075,6 @@ local function SetComboScalePercent(scalePercent)
     UnlockComboHUDForPreview()
     ApplyComboScale()
     UpdateComboFrame(state.lastSpellID, IsComboBreakerActive())
-    RefreshOptionsPanel()
 end
 
 local function RebuildEventSpellIndex()
@@ -1104,10 +1108,13 @@ local function ResetFramePosition()
 end
 
 local function RefreshSpecState()
+    local wasWindwalker = state.isWindwalker
     state.isWindwalker = IsWindwalker()
 
     if not state.isWindwalker then
-        ResetCombo()
+        if wasWindwalker or state.comboCount > 0 then
+            ResetCombo()
+        end
     else
         UpdateFrameVisibility()
     end
@@ -1155,7 +1162,8 @@ local function CreateDropdown(parent, width)
 end
 
 RefreshOptionsPanel = function()
-    if not optionsPanel then
+    -- SPELLS_CHANGED fires often; only rebuild the panel when it is on screen (OnShow refreshes it).
+    if not optionsPanel or not optionsPanel:IsVisible() then
         return
     end
 
@@ -1329,7 +1337,6 @@ local function CreateOptionsPanel()
             state.comboDisplayExpiresAt = GetTimeSafe() + roundedValue
             UpdateFrameVisibility()
         end
-        RefreshOptionsPanel()
     end)
 
     optionsPanel.scaleSlider = CreateFrame("Slider", addonName .. "ComboScaleSlider", content, "OptionsSliderTemplate")
