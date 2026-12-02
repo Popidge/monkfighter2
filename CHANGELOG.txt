@@ -1,5 +1,4 @@
-Release: v1.1.4
-Changes since v1.1.3:
+Release: v1.1.5
+Changes since v1.1.4:
 
-- toc: bump interface to 12.1.5
-- fix: reduce options/SPELLS_CHANGED churn and tighten combo HUD edge cases
+- toc: bump interface to 12.1.7
