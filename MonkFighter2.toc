@@ -1,4 +1,4 @@
-## Interface: 120105
+## Interface: 120107
 ## Title: MonkFighter2
 ## Notes: Windwalker Monk Street Fighter SFX and combo counter.
 ## Author: Popidge (EU Silvermoon) + Codex
